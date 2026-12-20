@@ -25,6 +25,8 @@ type Summary = {
   cash_in: number;
   cash_out: number;
   refunds: number;
+  expenses: number;
+  debt_collected: number;
   momo_declared: number;
   momo_confirmed: number;
   other_payments: number;
@@ -214,6 +216,8 @@ export default function CaissePage() {
                   <Line label="Entrées d'espèces" value={summary.cash_in} sign="+" />
                   <Line label="Sorties d'espèces" value={summary.cash_out} sign="−" />
                   <Line label="Remboursements (annulations)" value={summary.refunds} sign="−" />
+                  <Line label="Dépenses payées depuis le tiroir" value={summary.expenses ?? 0} sign="−" />
+                  <Line label="Dettes clients encaissées" value={summary.debt_collected ?? 0} sign="+" />
                   <Line label="Total attendu" value={summary.expected} strong />
                 </dl>
               </Card>
@@ -444,6 +448,8 @@ function SessionDetail({ session, onClose, userName }: { session: CashSession | 
           <Line label="Entrées" value={summary.cash_in} sign="+" />
           <Line label="Sorties" value={summary.cash_out} sign="−" />
           <Line label="Remboursements" value={summary.refunds} sign="−" />
+          <Line label="Dépenses" value={summary.expenses ?? 0} sign="−" />
+          <Line label="Dettes encaissées" value={summary.debt_collected ?? 0} sign="+" />
           <Line label="Attendu" value={summary.expected} strong />
           {session.status === "closed" && (
             <>

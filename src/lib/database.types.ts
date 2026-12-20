@@ -317,6 +317,90 @@ export type Database = {
           },
         ]
       }
+      customer_payments: {
+        Row: {
+          amount: number
+          cash_session_id: string | null
+          checked_at: string | null
+          checked_by: string | null
+          client_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          method: string
+          note: string | null
+          reference: string | null
+          status: string
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          cash_session_id?: string | null
+          checked_at?: string | null
+          checked_by?: string | null
+          client_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          method: string
+          note?: string | null
+          reference?: string | null
+          status: string
+          store_id: string
+        }
+        Update: {
+          amount?: number
+          cash_session_id?: string | null
+          checked_at?: string | null
+          checked_by?: string | null
+          client_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          method?: string
+          note?: string | null
+          reference?: string | null
+          status?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_payments_cash_session_id_fkey"
+            columns: ["cash_session_id"]
+            isOneToOne: false
+            referencedRelation: "cash_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_payments_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_payments_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_payments_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           company_id: string
@@ -388,6 +472,99 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      expenses: {
+        Row: {
+          amount: number
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          cash_session_id: string | null
+          category: string
+          client_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          description: string
+          expense_date: string
+          id: string
+          method: string
+          reference: string | null
+          status: string
+          store_id: string
+          supplier_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          cash_session_id?: string | null
+          category: string
+          client_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          description: string
+          expense_date: string
+          id?: string
+          method: string
+          reference?: string | null
+          status?: string
+          store_id: string
+          supplier_id?: string | null
+        }
+        Update: {
+          amount?: number
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          cash_session_id?: string | null
+          category?: string
+          client_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          expense_date?: string
+          id?: string
+          method?: string
+          reference?: string | null
+          status?: string
+          store_id?: string
+          supplier_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_cash_session_id_fkey"
+            columns: ["cash_session_id"]
+            isOneToOne: false
+            referencedRelation: "cash_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
         ]
@@ -1485,6 +1662,51 @@ export type Database = {
           },
         ]
       }
+      suppliers: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          name: string
+          note: string | null
+          phone: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          note?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          note?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suppliers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       units: {
         Row: {
           allow_decimal: boolean
@@ -1772,12 +1994,20 @@ export type Database = {
         Returns: undefined
       }
       can_access_store: { Args: { p_store: string }; Returns: boolean }
+      cancel_expense: {
+        Args: { p_expense: string; p_reason: string }
+        Returns: undefined
+      }
       cancel_inventory: { Args: { p_inventory: string }; Returns: undefined }
       cancel_sale: {
         Args: { p_reason: string; p_sale: string }
         Returns: undefined
       }
       cash_session_summary: { Args: { p_session: string }; Returns: Json }
+      check_customer_payment: {
+        Args: { p_confirm: boolean; p_payment: string }
+        Returns: undefined
+      }
       check_sale_payment: {
         Args: { p_confirm: boolean; p_note?: string; p_payment: string }
         Returns: undefined
@@ -1842,6 +2072,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      customer_balances: {
+        Args: { p_company: string }
+        Returns: {
+          balance: number
+          credit_total: number
+          customer_id: string
+          last_activity: string
+          paid_total: number
+          pending_total: number
+        }[]
+      }
       has_permission: {
         Args: { p_company: string; p_permission: string }
         Returns: boolean
@@ -1872,6 +2113,80 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "cash_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      record_customer_payment: {
+        Args: {
+          p_amount: number
+          p_client_id?: string
+          p_customer: string
+          p_method: string
+          p_note?: string
+          p_reference?: string
+          p_store: string
+        }
+        Returns: {
+          amount: number
+          cash_session_id: string | null
+          checked_at: string | null
+          checked_by: string | null
+          client_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          method: string
+          note: string | null
+          reference: string | null
+          status: string
+          store_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "customer_payments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      record_expense: {
+        Args: {
+          p_amount: number
+          p_category: string
+          p_client_id?: string
+          p_description: string
+          p_expense_date?: string
+          p_from_cash?: boolean
+          p_method: string
+          p_reference?: string
+          p_store: string
+          p_supplier?: string
+        }
+        Returns: {
+          amount: number
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          cash_session_id: string | null
+          category: string
+          client_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          description: string
+          expense_date: string
+          id: string
+          method: string
+          reference: string | null
+          status: string
+          store_id: string
+          supplier_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "expenses"
           isOneToOne: true
           isSetofReturn: false
         }
