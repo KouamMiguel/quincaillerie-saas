@@ -22,6 +22,11 @@ type CompanyCtx = {
   permissions: Set<string>;
   can: (permission: string) => boolean;
   stores: Tables<"stores">[];
+  /** Magasins actifs auxquels l'utilisateur a accès (restriction par membre). */
+  myStores: Tables<"stores">[];
+  /** Magasin de travail courant (mémorisé sur l'appareil). */
+  activeStore: Tables<"stores"> | null;
+  setActiveStore: (id: string) => void;
   refresh: () => Promise<void>;
 };
 
@@ -36,7 +41,8 @@ export function useCompany(): CompanyCtx {
 export function CompanyProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
-  const [data, setData] = useState<Omit<CompanyCtx, "can" | "refresh"> | null>(null);
+  const [data, setData] = useState<Omit<CompanyCtx, "can" | "refresh" | "myStores" | "activeStore" | "setActiveStore"> & { storeIds: string[] | null } | null>(null);
+  const [activeStoreId, setActiveStoreId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -44,7 +50,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
     const sb = supabase();
     const { data: members, error: mErr } = await sb
       .from("company_members")
-      .select("company_id, role")
+      .select("company_id, role, store_ids")
       .eq("user_id", user.id)
       .eq("is_active", true);
     if (mErr) return setError(humanError(mErr));
@@ -81,6 +87,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       role: member.role,
       permissions: new Set((permRes.data ?? []).map((p) => p.permission)),
       stores: storesRes.data ?? [],
+      storeIds: member.store_ids,
     });
   }, [user, router]);
 
@@ -93,14 +100,33 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
     load();
   }, [authLoading, user, load, router]);
 
+  const setActiveStore = useCallback((id: string) => {
+    setActiveStoreId(id);
+    try {
+      localStorage.setItem("active_store", id);
+    } catch {}
+  }, []);
+
   const value = useMemo<CompanyCtx | null>(() => {
     if (!data) return null;
+    const { storeIds, ...rest } = data;
+    const myStores = data.stores.filter((s) => s.is_active && (storeIds === null || storeIds.includes(s.id)));
+    let wanted = activeStoreId;
+    if (!wanted) {
+      try {
+        wanted = localStorage.getItem("active_store");
+      } catch {}
+    }
+    const activeStore = myStores.find((s) => s.id === wanted) ?? myStores[0] ?? null;
     return {
-      ...data,
+      ...rest,
+      myStores,
+      activeStore,
+      setActiveStore,
       can: (p: string) => data.permissions.has("*") || data.permissions.has(p),
       refresh: load,
     };
-  }, [data, load]);
+  }, [data, load, activeStoreId, setActiveStore]);
 
   if (error) {
     return (

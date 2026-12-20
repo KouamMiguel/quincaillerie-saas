@@ -1,4 +1,4 @@
-# QuincaGest — SaaS de gestion pour quincailleries (Cameroun)
+# COMPTABLE — SaaS de gestion pour quincailleries (Cameroun)
 
 Gestion de stock, caisse et comptabilité simplifiée, pensée pour le téléphone Android et les connexions instables.
 Le nom commercial se règle dans `NEXT_PUBLIC_APP_NAME` (`src/config/app.ts`).

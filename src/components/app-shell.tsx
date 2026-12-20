@@ -41,8 +41,8 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; phase?: n
 export const APP_NAV: NavItem[] = [
   { href: "/app/", label: "Tableau de bord", icon: LayoutDashboard },
   { href: "/app/vendre/", label: "Vendre", icon: ShoppingCart, phase: 3 },
-  { href: "/app/produits/", label: "Produits", icon: Package, phase: 2 },
-  { href: "/app/stock/", label: "Stock", icon: Boxes, phase: 2 },
+  { href: "/app/produits/", label: "Produits", icon: Package },
+  { href: "/app/stock/", label: "Stock", icon: Boxes },
   { href: "/app/clients/", label: "Clients et crédits", icon: Users, phase: 4 },
   { href: "/app/fournisseurs/", label: "Fournisseurs", icon: Truck, phase: 4 },
   { href: "/app/depenses/", label: "Dépenses", icon: Receipt, phase: 4 },

@@ -44,3 +44,4 @@ next-env.d.ts
 
 # Netlify (état local)
 .netlify/
+/public/wasm/

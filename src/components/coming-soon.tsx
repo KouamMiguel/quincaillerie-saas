@@ -6,7 +6,6 @@ import { APP_NAV } from "./app-shell";
 import { Card, EmptyState, PageHeader } from "./ui";
 
 const PHASE_CONTENT: Record<number, string> = {
-  2: "Fiches produits avec photo, catégories, unités et conversions (carton, sac, rouleau…), codes-barres, stock initial, entrées, sorties, inventaires et alertes de rupture.",
   3: "Écran de vente rapide, paiements mixtes (espèces, MTN MoMo, Orange Money, crédit), reçus partagés par WhatsApp, sessions de caisse et ventes hors connexion.",
   4: "Fichier clients et créances, fournisseurs, commandes et réceptions, dépenses et budgets.",
   5: "Chiffre d'affaires, marge, résultat estimatif, trésorerie, valeur du stock, rapports PDF / Excel.",

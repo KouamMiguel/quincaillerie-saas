@@ -6,10 +6,16 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
+    files: ["**/*.{js,jsx,ts,tsx}"],
     rules: {
       // Les chargements de données Supabase sont lancés dans des effets (application 100 % navigateur).
       "react-hooks/set-state-in-effect": "warn",
     },
+  },
+  // Scripts Node (tests E2E Playwright, outils de build) : CommonJS autorisé.
+  {
+    files: ["tests/**/*.cjs", "scripts/**/*.{js,mjs,cjs}"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([

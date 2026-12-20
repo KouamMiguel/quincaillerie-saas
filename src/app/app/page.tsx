@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useQueryParam } from "@/lib/hooks";
 import Link from "next/link";
 import { CheckCircle2, Circle, CreditCard, Store, Clock, PartyPopper, ArrowRight } from "lucide-react";
@@ -8,11 +9,22 @@ import { useAuth } from "@/components/providers";
 import { Alert, Badge, Card, CardHeader, PageHeader, StatCard } from "@/components/ui";
 import { daysUntil, formatDate } from "@/lib/format";
 import { STATE_LABEL, STATE_TONE } from "@/lib/subscription";
+import { supabase } from "@/lib/supabase";
 
 type Step = { label: string; done: boolean; href?: string; phase?: number };
 
 export default function DashboardPage() {
   const { company, subscription, state, stores } = useCompany();
+  const [counts, setCounts] = useState<{ products: number; withPhoto: number; moves: number } | null>(null);
+
+  useEffect(() => {
+    const sb = supabase();
+    Promise.all([
+      sb.from("products").select("id", { count: "exact", head: true }).eq("company_id", company.id).eq("status", "active"),
+      sb.from("products").select("id", { count: "exact", head: true }).eq("company_id", company.id).eq("status", "active").not("photo_path", "is", null),
+      sb.from("stock_movements").select("id", { count: "exact", head: true }).eq("company_id", company.id),
+    ]).then(([a, b, c]) => setCounts({ products: a.count ?? 0, withPhoto: b.count ?? 0, moves: c.count ?? 0 }));
+  }, [company.id]);
   const { user } = useAuth();
   const welcome = useQueryParam("bienvenue") !== null;
 
@@ -28,8 +40,8 @@ export default function DashboardPage() {
       href: "/app/parametres/",
     },
     { label: "Vérifier votre point de vente", done: stores.length > 0, href: "/app/parametres/#magasins" },
-    { label: "Ajouter vos premiers produits avec photo", done: false, phase: 2 },
-    { label: "Enregistrer votre stock initial", done: false, phase: 2 },
+    { label: "Ajouter vos premiers produits avec photo", done: (counts?.withPhoto ?? 0) > 0, href: "/app/produits/fiche/" },
+    { label: "Enregistrer votre stock initial", done: (counts?.moves ?? 0) > 0, href: "/app/stock/mouvement/?type=initial" },
     { label: "Effectuer votre première vente", done: false, phase: 3 },
     { label: "Enregistrer votre première dépense", done: false, phase: 4 },
     { label: "Consulter votre premier rapport", done: false, phase: 5 },
@@ -116,11 +128,16 @@ export default function DashboardPage() {
         </Card>
 
         <Card className="lg:col-span-2">
-          <CardHeader title="Indicateurs de vente" description="Chiffre d'affaires, marge, stock" />
+          <CardHeader title="Indicateurs de vente" description="Chiffre d'affaires, marge, créances" />
           <div className="p-5 text-sm text-slate-600 dark:text-slate-400">
             <p>
-              Les indicateurs (ventes du jour, marge, valeur du stock, produits en rupture, créances) s&apos;afficheront ici dès que les modules
-              Produits, Stock et Ventes seront livrés.
+              Les ventes du jour, la marge et les créances s&apos;afficheront ici avec le module Ventes (phase 3). Le catalogue et le stock sont déjà
+              disponibles : {counts ? `${counts.products} produit(s) actif(s)` : "…"}.
+            </p>
+            <p className="mt-3">
+              <Link href="/app/stock/" className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                Voir le stock, les alertes et sa valeur →
+              </Link>
             </p>
             <p className="mt-3">
               Ils seront calculés uniquement à partir de vos opérations réelles : aucun chiffre d&apos;exemple n&apos;est affiché.

@@ -493,6 +493,137 @@ export type Database = {
           },
         ]
       }
+      units: {
+        Row: { allow_decimal: boolean; company_id: string | null; created_at: string; id: string; name: string; sort_order: number; symbol: string }
+        Insert: { allow_decimal?: boolean; company_id?: string | null; created_at?: string; id?: string; name: string; sort_order?: number; symbol: string }
+        Update: { allow_decimal?: boolean; name?: string; sort_order?: number; symbol?: string }
+        Relationships: []
+      }
+      categories: {
+        Row: { company_id: string; created_at: string; id: string; name: string }
+        Insert: { company_id: string; created_at?: string; id?: string; name: string }
+        Update: { name?: string }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          alert_threshold: number | null
+          barcode: string | null
+          brand: string | null
+          category_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          location: string | null
+          max_stock: number | null
+          min_stock: number | null
+          name: string
+          photo_path: string | null
+          purchase_price: number | null
+          sale_price: number | null
+          sku: string | null
+          status: string
+          supplier_name: string | null
+          unit_id: string
+          updated_at: string
+        }
+        Insert: {
+          alert_threshold?: number | null
+          barcode?: string | null
+          brand?: string | null
+          category_id?: string | null
+          company_id: string
+          description?: string | null
+          id?: string
+          location?: string | null
+          max_stock?: number | null
+          min_stock?: number | null
+          name: string
+          photo_path?: string | null
+          purchase_price?: number | null
+          sale_price?: number | null
+          sku?: string | null
+          status?: string
+          supplier_name?: string | null
+          unit_id: string
+        }
+        Update: {
+          alert_threshold?: number | null
+          barcode?: string | null
+          brand?: string | null
+          category_id?: string | null
+          description?: string | null
+          location?: string | null
+          max_stock?: number | null
+          min_stock?: number | null
+          name?: string
+          photo_path?: string | null
+          purchase_price?: number | null
+          sale_price?: number | null
+          sku?: string | null
+          status?: string
+          supplier_name?: string | null
+          unit_id?: string
+        }
+        Relationships: [
+          { foreignKeyName: "products_category_id_fkey"; columns: ["category_id"]; isOneToOne: false; referencedRelation: "categories"; referencedColumns: ["id"] },
+          { foreignKeyName: "products_unit_id_fkey"; columns: ["unit_id"]; isOneToOne: false; referencedRelation: "units"; referencedColumns: ["id"] },
+        ]
+      }
+      product_units: {
+        Row: { barcode: string | null; company_id: string; created_at: string; factor: number; id: string; product_id: string; sale_price: number | null; unit_id: string }
+        Insert: { barcode?: string | null; company_id: string; factor: number; id?: string; product_id: string; sale_price?: number | null; unit_id: string }
+        Update: { barcode?: string | null; factor?: number; sale_price?: number | null }
+        Relationships: [
+          { foreignKeyName: "product_units_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
+          { foreignKeyName: "product_units_unit_id_fkey"; columns: ["unit_id"]; isOneToOne: false; referencedRelation: "units"; referencedColumns: ["id"] },
+        ]
+      }
+      product_changes: {
+        Row: { action: string; actor_id: string | null; changes: Json | null; company_id: string; created_at: string; id: number; product_id: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      stock_levels: {
+        Row: { company_id: string; product_id: string; quantity: number; store_id: string; updated_at: string }
+        Insert: never
+        Update: never
+        Relationships: [
+          { foreignKeyName: "stock_levels_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
+          { foreignKeyName: "stock_levels_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] },
+        ]
+      }
+      stock_movements: {
+        Row: StockMovementRow
+        Insert: never
+        Update: never
+        Relationships: [
+          { foreignKeyName: "stock_movements_entered_unit_id_fkey"; columns: ["entered_unit_id"]; isOneToOne: false; referencedRelation: "units"; referencedColumns: ["id"] },
+          { foreignKeyName: "stock_movements_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
+          { foreignKeyName: "stock_movements_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] },
+        ]
+      }
+      inventories: {
+        Row: InventoryRow
+        Insert: never
+        Update: never
+        Relationships: [
+          { foreignKeyName: "inventories_category_id_fkey"; columns: ["category_id"]; isOneToOne: false; referencedRelation: "categories"; referencedColumns: ["id"] },
+          { foreignKeyName: "inventories_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] },
+        ]
+      }
+      inventory_lines: {
+        Row: { company_id: string; counted_at: string; counted_by: string | null; counted_quantity: number; expected_quantity: number | null; inventory_id: string; product_id: string }
+        Insert: never
+        Update: never
+        Relationships: [
+          { foreignKeyName: "inventory_lines_inventory_id_fkey"; columns: ["inventory_id"]; isOneToOne: false; referencedRelation: "inventories"; referencedColumns: ["id"] },
+          { foreignKeyName: "inventory_lines_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
+        ]
+      }
     }
     Views: { [_ in never]: never }
     Functions: {
@@ -568,10 +699,80 @@ export type Database = {
       is_company_member: { Args: { p_company: string }; Returns: boolean }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       subscription_state: { Args: { p_company: string }; Returns: string }
+      can_access_store: { Args: { p_store: string }; Returns: boolean }
+      record_stock_movement: {
+        Args: {
+          p_store: string
+          p_product: string
+          p_type: string
+          p_quantity: number
+          p_unit_id?: string
+          p_reason?: string
+          p_reference?: string
+          p_unit_cost?: number
+          p_client_id?: string
+        }
+        Returns: StockMovementRow
+      }
+      transfer_stock: {
+        Args: {
+          p_from_store: string
+          p_to_store: string
+          p_product: string
+          p_quantity: number
+          p_unit_id?: string
+          p_reason?: string
+          p_client_id?: string
+        }
+        Returns: string
+      }
+      reverse_stock_movement: { Args: { p_movement: string; p_reason: string }; Returns: StockMovementRow }
+      create_inventory: { Args: { p_store: string; p_name: string; p_category?: string }; Returns: InventoryRow }
+      inventory_set_count: { Args: { p_inventory: string; p_product: string; p_counted: number | null }; Returns: undefined }
+      validate_inventory: { Args: { p_inventory: string }; Returns: Json }
+      cancel_inventory: { Args: { p_inventory: string }; Returns: undefined }
     }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }
   }
+}
+
+type StockMovementRow = {
+  client_id: string | null
+  company_id: string
+  created_at: string
+  created_by: string | null
+  entered_quantity: number | null
+  entered_unit_id: string | null
+  group_id: string | null
+  id: string
+  new_quantity: number
+  old_quantity: number
+  product_id: string
+  quantity: number
+  reason: string | null
+  reference: string | null
+  reversed_by: string | null
+  reverses_id: string | null
+  store_id: string
+  type: string
+  unit_cost: number | null
+  unit_factor: number | null
+}
+
+type InventoryRow = {
+  category_id: string | null
+  company_id: string
+  created_at: string
+  created_by: string | null
+  id: string
+  name: string
+  note: string | null
+  status: string
+  store_id: string
+  updated_at: string
+  validated_at: string | null
+  validated_by: string | null
 }
 
 type PublicSchema = Database["public"]
