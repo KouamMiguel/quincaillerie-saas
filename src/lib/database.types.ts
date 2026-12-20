@@ -2093,6 +2093,10 @@ export type Database = {
       }
       is_company_member: { Args: { p_company: string }; Returns: boolean }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      monthly_result: {
+        Args: { p_company: string; p_month: string; p_store?: string }
+        Returns: Json
+      }
       open_cash_session: {
         Args: { p_opening: number; p_store: string }
         Returns: {

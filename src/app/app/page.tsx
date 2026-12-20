@@ -178,7 +178,11 @@ export default function DashboardPage() {
                   Stock et alertes →
                 </Link>
               </p>
-              <p className="text-xs text-slate-500">Marge et bénéfice : module Finances (phase 5). Calculés uniquement à partir de vos opérations réelles.</p>
+              {can("finance.view") || can("profit.view") ? (
+                <Link href="/app/finances/" className="block text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                  Voir la marge et le bénéfice du mois →
+                </Link>
+              ) : null}
             </div>
           )}
         </Card>
