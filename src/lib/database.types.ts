@@ -9,6 +9,8 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "17.2"
   }
@@ -25,6 +27,7 @@ export type Database = {
           entity_id: string | null
           id: number
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -55,6 +58,162 @@ export type Database = {
           },
         ]
       }
+      cash_movements: {
+        Row: {
+          amount: number
+          client_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          reason: string
+          sale_id: string | null
+          session_id: string
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          client_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          reason: string
+          sale_id?: string | null
+          session_id: string
+          type: string
+        }
+        Update: {
+          amount?: number
+          client_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          reason?: string
+          sale_id?: string | null
+          session_id?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_movements_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_movements_sale_fk"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_movements_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "cash_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cash_sessions: {
+        Row: {
+          close_note: string | null
+          closed_at: string | null
+          closed_by: string | null
+          company_id: string
+          counted_amount: number | null
+          difference: number | null
+          expected_amount: number | null
+          id: string
+          opened_at: string
+          opening_amount: number
+          status: string
+          store_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          close_note?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          company_id: string
+          counted_amount?: number | null
+          difference?: number | null
+          expected_amount?: number | null
+          id?: string
+          opened_at?: string
+          opening_amount: number
+          status?: string
+          store_id: string
+          user_id: string
+        }
+        Update: {
+          close_note?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          company_id?: string
+          counted_amount?: number | null
+          difference?: number | null
+          expected_amount?: number | null
+          id?: string
+          opened_at?: string
+          opening_amount?: number
+          status?: string
+          store_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_sessions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_sessions_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      categories: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       companies: {
         Row: {
           address: string | null
@@ -75,6 +234,7 @@ export type Database = {
           tax_regime: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           business_type?: string | null
@@ -126,6 +286,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -156,6 +317,202 @@ export type Database = {
           },
         ]
       }
+      customers: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          name: string
+          note: string | null
+          phone: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          note?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          note?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_sequences: {
+        Row: {
+          company_id: string
+          doc_type: string
+          last_number: number
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          doc_type: string
+          last_number?: number
+          year: number
+        }
+        Update: {
+          company_id?: string
+          doc_type?: string
+          last_number?: number
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_sequences_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventories: {
+        Row: {
+          category_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          note: string | null
+          status: string
+          store_id: string
+          updated_at: string
+          validated_at: string | null
+          validated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          note?: string | null
+          status?: string
+          store_id: string
+          updated_at?: string
+          validated_at?: string | null
+          validated_by?: string | null
+        }
+        Update: {
+          category_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          note?: string | null
+          status?: string
+          store_id?: string
+          updated_at?: string
+          validated_at?: string | null
+          validated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventories_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventories_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventories_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventory_lines: {
+        Row: {
+          company_id: string
+          counted_at: string
+          counted_by: string | null
+          counted_quantity: number
+          expected_quantity: number | null
+          inventory_id: string
+          product_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          counted_at?: string
+          counted_by?: string | null
+          counted_quantity: number
+          expected_quantity?: number | null
+          inventory_id: string
+          product_id: string
+        }
+        Update: {
+          company_id?: string
+          counted_at?: string
+          counted_by?: string | null
+          counted_quantity?: number
+          expected_quantity?: number | null
+          inventory_id?: string
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_lines_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_lines_inventory_id_fkey"
+            columns: ["inventory_id"]
+            isOneToOne: false
+            referencedRelation: "inventories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_lines_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plans: {
         Row: {
           ai_monthly_quota: number
@@ -163,7 +520,7 @@ export type Database = {
           code: string
           created_at: string
           description: string | null
-          features: Json
+          features: NonNullable<Json>
           grace_days: number
           id: string
           is_active: boolean
@@ -179,13 +536,14 @@ export type Database = {
           trial_days: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ai_monthly_quota?: number
           billing_period_days?: number
           code: string
           created_at?: string
           description?: string | null
-          features?: Json
+          features?: NonNullable<Json>
           grace_days?: number
           id?: string
           is_active?: boolean
@@ -207,7 +565,7 @@ export type Database = {
           code?: string
           created_at?: string
           description?: string | null
-          features?: Json
+          features?: NonNullable<Json>
           grace_days?: number
           id?: string
           is_active?: boolean
@@ -226,15 +584,32 @@ export type Database = {
         Relationships: []
       }
       platform_admin_emails: {
-        Row: { email: string }
-        Insert: { email: string }
-        Update: { email?: string }
+        Row: {
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
+        }
         Relationships: []
       }
       platform_admins: {
-        Row: { created_at: string; user_id: string }
-        Insert: { created_at?: string; user_id: string }
-        Update: { created_at?: string; user_id?: string }
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
         Relationships: []
       }
       platform_settings: {
@@ -242,21 +617,219 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
           updated_by?: string | null
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
+      }
+      product_changes: {
+        Row: {
+          action: string
+          actor_id: string | null
+          changes: Json | null
+          company_id: string
+          created_at: string
+          id: number
+          product_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          changes?: Json | null
+          company_id: string
+          created_at?: string
+          id?: never
+          product_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          changes?: Json | null
+          company_id?: string
+          created_at?: string
+          id?: never
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_changes_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_changes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_units: {
+        Row: {
+          barcode: string | null
+          company_id: string
+          created_at: string
+          factor: number
+          id: string
+          product_id: string
+          sale_price: number | null
+          unit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          barcode?: string | null
+          company_id: string
+          created_at?: string
+          factor: number
+          id?: string
+          product_id: string
+          sale_price?: number | null
+          unit_id: string
+        }
+        Update: {
+          barcode?: string | null
+          company_id?: string
+          created_at?: string
+          factor?: number
+          id?: string
+          product_id?: string
+          sale_price?: number | null
+          unit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_units_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_units_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_units_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          alert_threshold: number | null
+          barcode: string | null
+          brand: string | null
+          category_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          location: string | null
+          max_stock: number | null
+          min_stock: number | null
+          name: string
+          photo_path: string | null
+          purchase_price: number | null
+          sale_price: number | null
+          sku: string | null
+          status: string
+          supplier_name: string | null
+          unit_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alert_threshold?: number | null
+          barcode?: string | null
+          brand?: string | null
+          category_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          location?: string | null
+          max_stock?: number | null
+          min_stock?: number | null
+          name: string
+          photo_path?: string | null
+          purchase_price?: number | null
+          sale_price?: number | null
+          sku?: string | null
+          status?: string
+          supplier_name?: string | null
+          unit_id: string
+          updated_at?: string
+        }
+        Update: {
+          alert_threshold?: number | null
+          barcode?: string | null
+          brand?: string | null
+          category_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          location?: string | null
+          max_stock?: number | null
+          min_stock?: number | null
+          name?: string
+          photo_path?: string | null
+          purchase_price?: number | null
+          sale_price?: number | null
+          sku?: string | null
+          status?: string
+          supplier_name?: string | null
+          unit_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -266,6 +839,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -283,10 +857,424 @@ export type Database = {
         Relationships: []
       }
       role_permissions: {
-        Row: { permission: string; role: string }
-        Insert: { permission: string; role: string }
-        Update: { permission?: string; role?: string }
+        Row: {
+          permission: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          permission: string
+          role: string
+        }
+        Update: {
+          permission?: string
+          role?: string
+        }
         Relationships: []
+      }
+      sale_items: {
+        Row: {
+          base_quantity: number
+          catalog_price: number | null
+          company_id: string
+          discount: number
+          id: string
+          line_total: number
+          position: number
+          product_id: string
+          product_name: string
+          quantity: number
+          sale_id: string
+          unit_cost: number | null
+          unit_factor: number
+          unit_id: string
+          unit_price: number
+          unit_symbol: string
+        }
+        ComputedFields: never
+        Insert: {
+          base_quantity: number
+          catalog_price?: number | null
+          company_id: string
+          discount?: number
+          id?: string
+          line_total: number
+          position?: number
+          product_id: string
+          product_name: string
+          quantity: number
+          sale_id: string
+          unit_cost?: number | null
+          unit_factor: number
+          unit_id: string
+          unit_price: number
+          unit_symbol: string
+        }
+        Update: {
+          base_quantity?: number
+          catalog_price?: number | null
+          company_id?: string
+          discount?: number
+          id?: string
+          line_total?: number
+          position?: number
+          product_id?: string
+          product_name?: string
+          quantity?: number
+          sale_id?: string
+          unit_cost?: number | null
+          unit_factor?: number
+          unit_id?: string
+          unit_price?: number
+          unit_symbol?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_items_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sale_payments: {
+        Row: {
+          amount: number
+          check_note: string | null
+          checked_at: string | null
+          checked_by: string | null
+          company_id: string
+          created_at: string
+          id: string
+          method: string
+          reference: string | null
+          sale_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          check_note?: string | null
+          checked_at?: string | null
+          checked_by?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          method: string
+          reference?: string | null
+          sale_id: string
+          status: string
+        }
+        Update: {
+          amount?: number
+          check_note?: string | null
+          checked_at?: string | null
+          checked_by?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          method?: string
+          reference?: string | null
+          sale_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_payments_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_payments_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales: {
+        Row: {
+          anomalies: string[]
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          cash_session_id: string | null
+          company_id: string
+          created_at: string
+          credit_amount: number
+          customer_id: string | null
+          device_created_at: string | null
+          discount_total: number
+          id: string
+          note: string | null
+          number: string
+          paid_amount: number
+          seller_id: string
+          status: string
+          store_id: string
+          subtotal: number
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          anomalies?: string[]
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          cash_session_id?: string | null
+          company_id: string
+          created_at?: string
+          credit_amount?: number
+          customer_id?: string | null
+          device_created_at?: string | null
+          discount_total?: number
+          id: string
+          note?: string | null
+          number: string
+          paid_amount?: number
+          seller_id: string
+          status?: string
+          store_id: string
+          subtotal: number
+          total: number
+        }
+        Update: {
+          anomalies?: string[]
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          cash_session_id?: string | null
+          company_id?: string
+          created_at?: string
+          credit_amount?: number
+          customer_id?: string | null
+          device_created_at?: string | null
+          discount_total?: number
+          id?: string
+          note?: string | null
+          number?: string
+          paid_amount?: number
+          seller_id?: string
+          status?: string
+          store_id?: string
+          subtotal?: number
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_cash_session_id_fkey"
+            columns: ["cash_session_id"]
+            isOneToOne: false
+            referencedRelation: "cash_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_levels: {
+        Row: {
+          company_id: string
+          product_id: string
+          quantity: number
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          product_id: string
+          quantity?: number
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          product_id?: string
+          quantity?: number
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_levels_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_levels_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_levels_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_movements: {
+        Row: {
+          client_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          entered_quantity: number | null
+          entered_unit_id: string | null
+          group_id: string | null
+          id: string
+          new_quantity: number
+          old_quantity: number
+          product_id: string
+          quantity: number
+          reason: string | null
+          reference: string | null
+          reversed_by: string | null
+          reverses_id: string | null
+          store_id: string
+          type: string
+          unit_cost: number | null
+          unit_factor: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          entered_quantity?: number | null
+          entered_unit_id?: string | null
+          group_id?: string | null
+          id?: string
+          new_quantity: number
+          old_quantity: number
+          product_id: string
+          quantity: number
+          reason?: string | null
+          reference?: string | null
+          reversed_by?: string | null
+          reverses_id?: string | null
+          store_id: string
+          type: string
+          unit_cost?: number | null
+          unit_factor?: number | null
+        }
+        Update: {
+          client_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          entered_quantity?: number | null
+          entered_unit_id?: string | null
+          group_id?: string | null
+          id?: string
+          new_quantity?: number
+          old_quantity?: number
+          product_id?: string
+          quantity?: number
+          reason?: string | null
+          reference?: string | null
+          reversed_by?: string | null
+          reverses_id?: string | null
+          store_id?: string
+          type?: string
+          unit_cost?: number | null
+          unit_factor?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_entered_unit_id_fkey"
+            columns: ["entered_unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_reversed_by_fkey"
+            columns: ["reversed_by"]
+            isOneToOne: false
+            referencedRelation: "stock_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_reverses_id_fkey"
+            columns: ["reverses_id"]
+            isOneToOne: false
+            referencedRelation: "stock_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       stores: {
         Row: {
@@ -300,6 +1288,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -345,6 +1334,7 @@ export type Database = {
           to_status: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           company_id: string
@@ -394,6 +1384,7 @@ export type Database = {
           reference: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount_xaf: number
           company_id: string
@@ -452,6 +1443,7 @@ export type Database = {
           trial_used: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -494,19 +1486,146 @@ export type Database = {
         ]
       }
       units: {
-        Row: { allow_decimal: boolean; company_id: string | null; created_at: string; id: string; name: string; sort_order: number; symbol: string }
-        Insert: { allow_decimal?: boolean; company_id?: string | null; created_at?: string; id?: string; name: string; sort_order?: number; symbol: string }
-        Update: { allow_decimal?: boolean; name?: string; sort_order?: number; symbol?: string }
-        Relationships: []
-      }
-      categories: {
-        Row: { company_id: string; created_at: string; id: string; name: string }
-        Insert: { company_id: string; created_at?: string; id?: string; name: string }
-        Update: { name?: string }
-        Relationships: []
-      }
-      products: {
         Row: {
+          allow_decimal: boolean
+          company_id: string | null
+          created_at: string
+          id: string
+          name: string
+          sort_order: number
+          symbol: string
+        }
+        ComputedFields: never
+        Insert: {
+          allow_decimal?: boolean
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          sort_order?: number
+          symbol: string
+        }
+        Update: {
+          allow_decimal?: boolean
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          sort_order?: number
+          symbol?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "units_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      _apply_stock_movement: {
+        Args: {
+          p_allow_negative: boolean
+          p_client_id: string
+          p_company: string
+          p_entered_quantity: number
+          p_entered_unit: string
+          p_factor: number
+          p_group: string
+          p_product: string
+          p_quantity: number
+          p_reason: string
+          p_reference: string
+          p_reverses: string
+          p_store: string
+          p_type: string
+          p_unit_cost: number
+        }
+        Returns: {
+          client_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          entered_quantity: number | null
+          entered_unit_id: string | null
+          group_id: string | null
+          id: string
+          new_quantity: number
+          old_quantity: number
+          product_id: string
+          quantity: number
+          reason: string | null
+          reference: string | null
+          reversed_by: string | null
+          reverses_id: string | null
+          store_id: string
+          type: string
+          unit_cost: number | null
+          unit_factor: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "stock_movements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      _assert_inventory_draft: {
+        Args: { p_inventory: string }
+        Returns: {
+          category_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          note: string | null
+          status: string
+          store_id: string
+          updated_at: string
+          validated_at: string | null
+          validated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "inventories"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      _assert_session_owner: {
+        Args: { p_require_open: boolean; p_session: string }
+        Returns: {
+          close_note: string | null
+          closed_at: string | null
+          closed_by: string | null
+          company_id: string
+          counted_amount: number | null
+          difference: number | null
+          expected_amount: number | null
+          id: string
+          opened_at: string
+          opening_amount: number
+          status: string
+          store_id: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "cash_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      _assert_stock_context: {
+        Args: { p_permission: string; p_product: string; p_store: string }
+        Returns: {
           alert_threshold: number | null
           barcode: string | null
           brand: string | null
@@ -529,133 +1648,99 @@ export type Database = {
           unit_id: string
           updated_at: string
         }
-        Insert: {
-          alert_threshold?: number | null
-          barcode?: string | null
-          brand?: string | null
-          category_id?: string | null
+        SetofOptions: {
+          from: "*"
+          to: "products"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      _cash_summary: { Args: { p_session: string }; Returns: Json }
+      _check_decimals: {
+        Args: {
+          p_base_qty: number
+          p_product: Omit<
+            Database["public"]["Tables"]["products"]["Row"],
+            Database["public"]["Tables"]["products"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
+      _next_number: {
+        Args: { p_company: string; p_prefix: string; p_type: string }
+        Returns: string
+      }
+      _unit_factor: {
+        Args: {
+          p_product: Omit<
+            Database["public"]["Tables"]["products"]["Row"],
+            Database["public"]["Tables"]["products"]["ComputedFields"]
+          >
+          p_unit: string
+        }
+        Returns: number
+      }
+      add_cash_movement: {
+        Args: {
+          p_amount: number
+          p_client_id?: string
+          p_reason: string
+          p_session: string
+          p_type: string
+        }
+        Returns: {
+          amount: number
+          client_id: string | null
           company_id: string
-          description?: string | null
-          id?: string
-          location?: string | null
-          max_stock?: number | null
-          min_stock?: number | null
-          name: string
-          photo_path?: string | null
-          purchase_price?: number | null
-          sale_price?: number | null
-          sku?: string | null
-          status?: string
-          supplier_name?: string | null
-          unit_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          reason: string
+          sale_id: string | null
+          session_id: string
+          type: string
         }
-        Update: {
-          alert_threshold?: number | null
-          barcode?: string | null
-          brand?: string | null
-          category_id?: string | null
-          description?: string | null
-          location?: string | null
-          max_stock?: number | null
-          min_stock?: number | null
-          name?: string
-          photo_path?: string | null
-          purchase_price?: number | null
-          sale_price?: number | null
-          sku?: string | null
-          status?: string
-          supplier_name?: string | null
-          unit_id?: string
+        SetofOptions: {
+          from: "*"
+          to: "cash_movements"
+          isOneToOne: true
+          isSetofReturn: false
         }
-        Relationships: [
-          { foreignKeyName: "products_category_id_fkey"; columns: ["category_id"]; isOneToOne: false; referencedRelation: "categories"; referencedColumns: ["id"] },
-          { foreignKeyName: "products_unit_id_fkey"; columns: ["unit_id"]; isOneToOne: false; referencedRelation: "units"; referencedColumns: ["id"] },
-        ]
       }
-      product_units: {
-        Row: { barcode: string | null; company_id: string; created_at: string; factor: number; id: string; product_id: string; sale_price: number | null; unit_id: string }
-        Insert: { barcode?: string | null; company_id: string; factor: number; id?: string; product_id: string; sale_price?: number | null; unit_id: string }
-        Update: { barcode?: string | null; factor?: number; sale_price?: number | null }
-        Relationships: [
-          { foreignKeyName: "product_units_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
-          { foreignKeyName: "product_units_unit_id_fkey"; columns: ["unit_id"]; isOneToOne: false; referencedRelation: "units"; referencedColumns: ["id"] },
-        ]
-      }
-      product_changes: {
-        Row: { action: string; actor_id: string | null; changes: Json | null; company_id: string; created_at: string; id: number; product_id: string }
-        Insert: never
-        Update: never
-        Relationships: []
-      }
-      stock_levels: {
-        Row: { company_id: string; product_id: string; quantity: number; store_id: string; updated_at: string }
-        Insert: never
-        Update: never
-        Relationships: [
-          { foreignKeyName: "stock_levels_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
-          { foreignKeyName: "stock_levels_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] },
-        ]
-      }
-      stock_movements: {
-        Row: StockMovementRow
-        Insert: never
-        Update: never
-        Relationships: [
-          { foreignKeyName: "stock_movements_entered_unit_id_fkey"; columns: ["entered_unit_id"]; isOneToOne: false; referencedRelation: "units"; referencedColumns: ["id"] },
-          { foreignKeyName: "stock_movements_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
-          { foreignKeyName: "stock_movements_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] },
-        ]
-      }
-      inventories: {
-        Row: InventoryRow
-        Insert: never
-        Update: never
-        Relationships: [
-          { foreignKeyName: "inventories_category_id_fkey"; columns: ["category_id"]; isOneToOne: false; referencedRelation: "categories"; referencedColumns: ["id"] },
-          { foreignKeyName: "inventories_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] },
-        ]
-      }
-      inventory_lines: {
-        Row: { company_id: string; counted_at: string; counted_by: string | null; counted_quantity: number; expected_quantity: number | null; inventory_id: string; product_id: string }
-        Insert: never
-        Update: never
-        Relationships: [
-          { foreignKeyName: "inventory_lines_inventory_id_fkey"; columns: ["inventory_id"]; isOneToOne: false; referencedRelation: "inventories"; referencedColumns: ["id"] },
-          { foreignKeyName: "inventory_lines_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
-        ]
-      }
-    }
-    Views: { [_ in never]: never }
-    Functions: {
       admin_cancel_payment: {
         Args: { p_payment: string; p_reason: string }
         Returns: undefined
       }
       admin_extend_subscription: {
-        Args: { p_company: string; p_days?: number; p_plan_id?: string; p_reason?: string }
+        Args: {
+          p_company: string
+          p_days?: number
+          p_plan_id?: string
+          p_reason?: string
+        }
         Returns: string
       }
       admin_list_companies: {
         Args: Record<PropertyKey, never>
         Returns: {
-          city: string | null
+          city: string
           created_at: string
-          current_period_end: string | null
+          current_period_end: string
           id: string
-          last_sign_in_at: string | null
+          last_sign_in_at: string
           members_count: number
           name: string
-          owner_email: string | null
-          owner_name: string | null
-          owner_phone: string | null
-          phone: string | null
-          plan_id: string | null
-          plan_name: string | null
-          plan_price_xaf: number | null
+          owner_email: string
+          owner_name: string
+          owner_phone: string
+          phone: string
+          plan_id: string
+          plan_name: string
+          plan_price_xaf: number
           state: string
           stores_count: number
-          suspended_until: string | null
-          suspension_reason: string | null
+          suspended_until: string
+          suspension_reason: string
           total_paid_xaf: number
         }[]
       }
@@ -682,6 +1767,45 @@ export type Database = {
         Args: { p_company: string; p_days?: number; p_reason?: string }
         Returns: undefined
       }
+      assert_platform_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      can_access_store: { Args: { p_store: string }; Returns: boolean }
+      cancel_inventory: { Args: { p_inventory: string }; Returns: undefined }
+      cancel_sale: {
+        Args: { p_reason: string; p_sale: string }
+        Returns: undefined
+      }
+      cash_session_summary: { Args: { p_session: string }; Returns: Json }
+      check_sale_payment: {
+        Args: { p_confirm: boolean; p_note?: string; p_payment: string }
+        Returns: undefined
+      }
+      close_cash_session: {
+        Args: { p_counted: number; p_note?: string; p_session: string }
+        Returns: {
+          close_note: string | null
+          closed_at: string | null
+          closed_by: string | null
+          company_id: string
+          counted_amount: number | null
+          difference: number | null
+          expected_amount: number | null
+          id: string
+          opened_at: string
+          opening_amount: number
+          status: string
+          store_id: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "cash_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       company_can_write: { Args: { p_company: string }; Returns: boolean }
       company_role: { Args: { p_company: string }; Returns: string }
       create_company: {
@@ -695,86 +1819,279 @@ export type Database = {
         }
         Returns: string
       }
-      has_permission: { Args: { p_company: string; p_permission: string }; Returns: boolean }
+      create_inventory: {
+        Args: { p_category?: string; p_name: string; p_store: string }
+        Returns: {
+          category_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          note: string | null
+          status: string
+          store_id: string
+          updated_at: string
+          validated_at: string | null
+          validated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "inventories"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      has_permission: {
+        Args: { p_company: string; p_permission: string }
+        Returns: boolean
+      }
+      inventory_set_count: {
+        Args: { p_counted: number; p_inventory: string; p_product: string }
+        Returns: undefined
+      }
       is_company_member: { Args: { p_company: string }; Returns: boolean }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
-      subscription_state: { Args: { p_company: string }; Returns: string }
-      can_access_store: { Args: { p_store: string }; Returns: boolean }
+      open_cash_session: {
+        Args: { p_opening: number; p_store: string }
+        Returns: {
+          close_note: string | null
+          closed_at: string | null
+          closed_by: string | null
+          company_id: string
+          counted_amount: number | null
+          difference: number | null
+          expected_amount: number | null
+          id: string
+          opened_at: string
+          opening_amount: number
+          status: string
+          store_id: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "cash_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      record_sale: { Args: { p_sale: Json }; Returns: Json }
       record_stock_movement: {
         Args: {
-          p_store: string
+          p_client_id?: string
           p_product: string
-          p_type: string
           p_quantity: number
-          p_unit_id?: string
           p_reason?: string
           p_reference?: string
+          p_store: string
+          p_type: string
           p_unit_cost?: number
-          p_client_id?: string
+          p_unit_id?: string
         }
-        Returns: StockMovementRow
+        Returns: {
+          client_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          entered_quantity: number | null
+          entered_unit_id: string | null
+          group_id: string | null
+          id: string
+          new_quantity: number
+          old_quantity: number
+          product_id: string
+          quantity: number
+          reason: string | null
+          reference: string | null
+          reversed_by: string | null
+          reverses_id: string | null
+          store_id: string
+          type: string
+          unit_cost: number | null
+          unit_factor: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "stock_movements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
+      reverse_stock_movement: {
+        Args: { p_movement: string; p_reason: string }
+        Returns: {
+          client_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          entered_quantity: number | null
+          entered_unit_id: string | null
+          group_id: string | null
+          id: string
+          new_quantity: number
+          old_quantity: number
+          product_id: string
+          quantity: number
+          reason: string | null
+          reference: string | null
+          reversed_by: string | null
+          reverses_id: string | null
+          store_id: string
+          type: string
+          unit_cost: number | null
+          unit_factor: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "stock_movements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      subscription_state: { Args: { p_company: string }; Returns: string }
       transfer_stock: {
         Args: {
+          p_client_id?: string
           p_from_store: string
-          p_to_store: string
           p_product: string
           p_quantity: number
-          p_unit_id?: string
           p_reason?: string
-          p_client_id?: string
+          p_to_store: string
+          p_unit_id?: string
         }
         Returns: string
       }
-      reverse_stock_movement: { Args: { p_movement: string; p_reason: string }; Returns: StockMovementRow }
-      create_inventory: { Args: { p_store: string; p_name: string; p_category?: string }; Returns: InventoryRow }
-      inventory_set_count: { Args: { p_inventory: string; p_product: string; p_counted: number | null }; Returns: undefined }
       validate_inventory: { Args: { p_inventory: string }; Returns: Json }
-      cancel_inventory: { Args: { p_inventory: string }; Returns: undefined }
     }
-    Enums: { [_ in never]: never }
-    CompositeTypes: { [_ in never]: never }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
 }
 
-type StockMovementRow = {
-  client_id: string | null
-  company_id: string
-  created_at: string
-  created_by: string | null
-  entered_quantity: number | null
-  entered_unit_id: string | null
-  group_id: string | null
-  id: string
-  new_quantity: number
-  old_quantity: number
-  product_id: string
-  quantity: number
-  reason: string | null
-  reference: string | null
-  reversed_by: string | null
-  reverses_id: string | null
-  store_id: string
-  type: string
-  unit_cost: number | null
-  unit_factor: number | null
-}
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-type InventoryRow = {
-  category_id: string | null
-  company_id: string
-  created_at: string
-  created_by: string | null
-  id: string
-  name: string
-  note: string | null
-  status: string
-  store_id: string
-  updated_at: string
-  validated_at: string | null
-  validated_by: string | null
-}
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
-type PublicSchema = Database["public"]
-export type Tables<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Row"]
-export type TablesUpdate<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Update"]
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

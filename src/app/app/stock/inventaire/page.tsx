@@ -86,7 +86,7 @@ export default function InventoryPage() {
     const existing = lines.get(p.id);
     if ((existing?.counted_quantity ?? null) === value) return;
     setSaving((s) => new Set(s).add(p.id));
-    const { error: e } = await supabase().rpc("inventory_set_count", { p_inventory: inv.id, p_product: p.id, p_counted: value });
+    const { error: e } = await supabase().rpc("inventory_set_count", { p_inventory: inv.id, p_product: p.id, p_counted: value as number }); // null = effacer le comptage (accepté par la fonction)
     setSaving((s) => {
       const n = new Set(s);
       n.delete(p.id);

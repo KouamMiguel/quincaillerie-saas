@@ -37,7 +37,7 @@ export default function AdminParametres() {
     setSaving(key);
     const { error } = await supabase()
       .from("platform_settings")
-      .upsert({ key, value: value as Json, updated_at: new Date().toISOString(), updated_by: user?.id ?? null });
+      .upsert({ key, value: value as { [k: string]: Json }, updated_at: new Date().toISOString(), updated_by: user?.id ?? null });
     setSaving(null);
     if (error) return toast(humanError(error), "error");
     toast("Paramètres enregistrés.");

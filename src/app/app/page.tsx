@@ -7,23 +7,45 @@ import { CheckCircle2, Circle, CreditCard, Store, Clock, PartyPopper, ArrowRight
 import { useCompany } from "@/components/company-context";
 import { useAuth } from "@/components/providers";
 import { Alert, Badge, Card, CardHeader, PageHeader, StatCard } from "@/components/ui";
-import { daysUntil, formatDate } from "@/lib/format";
+import { daysUntil, formatDate, formatXAF } from "@/lib/format";
 import { STATE_LABEL, STATE_TONE } from "@/lib/subscription";
 import { supabase } from "@/lib/supabase";
 
 type Step = { label: string; done: boolean; href?: string; phase?: number };
 
 export default function DashboardPage() {
-  const { company, subscription, state, stores } = useCompany();
-  const [counts, setCounts] = useState<{ products: number; withPhoto: number; moves: number } | null>(null);
+  const { company, subscription, state, stores, can } = useCompany();
+  const [counts, setCounts] = useState<{ products: number; withPhoto: number; moves: number; sales: number } | null>(null);
+  const [today, setToday] = useState<{ count: number; total: number; credit: number; toCheck: number } | null>(null);
 
   useEffect(() => {
     const sb = supabase();
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
     Promise.all([
       sb.from("products").select("id", { count: "exact", head: true }).eq("company_id", company.id).eq("status", "active"),
       sb.from("products").select("id", { count: "exact", head: true }).eq("company_id", company.id).eq("status", "active").not("photo_path", "is", null),
       sb.from("stock_movements").select("id", { count: "exact", head: true }).eq("company_id", company.id),
-    ]).then(([a, b, c]) => setCounts({ products: a.count ?? 0, withPhoto: b.count ?? 0, moves: c.count ?? 0 }));
+      sb.from("sales").select("id", { count: "exact", head: true }).eq("company_id", company.id),
+      sb
+        .from("sales")
+        .select("total, credit_amount, sale_payments(status)")
+        .eq("company_id", company.id)
+        .eq("status", "completed")
+        .gte("created_at", start.toISOString())
+        .limit(1000),
+    ]).then(([a, b, c, d, e]) => {
+      setCounts({ products: a.count ?? 0, withPhoto: b.count ?? 0, moves: c.count ?? 0, sales: d.count ?? 0 });
+      if (!e.error) {
+        const rows = e.data ?? [];
+        setToday({
+          count: rows.length,
+          total: rows.reduce((s, r) => s + Number(r.total), 0),
+          credit: rows.reduce((s, r) => s + Number(r.credit_amount), 0),
+          toCheck: rows.filter((r) => r.sale_payments.some((p) => p.status === "declared")).length,
+        });
+      }
+    });
   }, [company.id]);
   const { user } = useAuth();
   const welcome = useQueryParam("bienvenue") !== null;
@@ -42,7 +64,7 @@ export default function DashboardPage() {
     { label: "Vérifier votre point de vente", done: stores.length > 0, href: "/app/parametres/#magasins" },
     { label: "Ajouter vos premiers produits avec photo", done: (counts?.withPhoto ?? 0) > 0, href: "/app/produits/fiche/" },
     { label: "Enregistrer votre stock initial", done: (counts?.moves ?? 0) > 0, href: "/app/stock/mouvement/?type=initial" },
-    { label: "Effectuer votre première vente", done: false, phase: 3 },
+    { label: "Effectuer votre première vente", done: (counts?.sales ?? 0) > 0, href: "/app/vendre/" },
     { label: "Enregistrer votre première dépense", done: false, phase: 4 },
     { label: "Consulter votre premier rapport", done: false, phase: 5 },
     { label: "Découvrir votre première recommandation IA", done: false, phase: 6 },
@@ -128,21 +150,37 @@ export default function DashboardPage() {
         </Card>
 
         <Card className="lg:col-span-2">
-          <CardHeader title="Indicateurs de vente" description="Chiffre d'affaires, marge, créances" />
-          <div className="p-5 text-sm text-slate-600 dark:text-slate-400">
-            <p>
-              Les ventes du jour, la marge et les créances s&apos;afficheront ici avec le module Ventes (phase 3). Le catalogue et le stock sont déjà
-              disponibles : {counts ? `${counts.products} produit(s) actif(s)` : "…"}.
-            </p>
-            <p className="mt-3">
-              <Link href="/app/stock/" className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
-                Voir le stock, les alertes et sa valeur →
-              </Link>
-            </p>
-            <p className="mt-3">
-              Ils seront calculés uniquement à partir de vos opérations réelles : aucun chiffre d&apos;exemple n&apos;est affiché.
-            </p>
-          </div>
+          <CardHeader title="Ventes du jour" description={can("sale.view") ? "Toute la boutique" : "Vos ventes"} />
+          {!today ? (
+            <p className="p-5 text-sm text-slate-500">{counts ? "Indisponible hors ligne." : "Chargement…"}</p>
+          ) : (
+            <div className="space-y-3 p-5 text-sm">
+              <p className="text-3xl font-bold tracking-tight tabular-nums" data-testid="today-total">
+                {formatXAF(today.total)}
+              </p>
+              <p className="text-slate-500">
+                {today.count} vente{today.count > 1 ? "s" : ""}
+                {today.credit > 0 && ` · dont ${formatXAF(today.credit)} à crédit`}
+              </p>
+              {today.toCheck > 0 && (
+                <Link href="/app/ventes/">
+                  <Badge tone="warning">{today.toCheck} paiement(s) Mobile Money à vérifier</Badge>
+                </Link>
+              )}
+              <p className="flex flex-wrap gap-3 pt-1">
+                <Link href="/app/vendre/" className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                  Vendre →
+                </Link>
+                <Link href="/app/ventes/" className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                  Historique →
+                </Link>
+                <Link href="/app/stock/" className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                  Stock et alertes →
+                </Link>
+              </p>
+              <p className="text-xs text-slate-500">Marge et bénéfice : module Finances (phase 5). Calculés uniquement à partir de vos opérations réelles.</p>
+            </div>
+          )}
         </Card>
       </div>
     </>

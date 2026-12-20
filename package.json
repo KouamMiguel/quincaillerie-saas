@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "predev": "node scripts/copy-wasm.mjs",
-    "prebuild": "node scripts/copy-wasm.mjs"
+    "prebuild": "node scripts/copy-wasm.mjs",
+    "postbuild": "node scripts/build-sw.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

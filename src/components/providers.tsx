@@ -103,21 +103,35 @@ function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
 
+  // Hors ligne avec un jeton expiré, Supabase ne peut pas le renouveler et ne renvoie
+  // aucune session. Le vendeur reste alors identifié avec la session enregistrée sur
+  // l'appareil (les ventes partent dès le retour du réseau, après renouvellement).
+  const [offlineUser, setOfflineUser] = useState<User | null>(null);
+
   useEffect(() => {
     const sb = supabase();
     let active = true;
-    sb.auth.getSession().then(({ data }) => {
+    const resolve = async () => {
+      const { data, error } = await sb.auth.getSession();
       if (!active) return;
       setSession(data.session);
+      const networkIssue =
+        !navigator.onLine || (error !== null && /fetch|network|retryable|load failed/i.test(`${error.name} ${error.message}`));
+      setOfflineUser(!data.session && networkIssue ? storedUser() : null);
       setLoading(false);
-    });
-    const { data: sub } = sb.auth.onAuthStateChange((_event, s) => {
+    };
+    resolve();
+    const { data: sub } = sb.auth.onAuthStateChange((event, s) => {
+      if (event === "INITIAL_SESSION" && !s) return; // tranché par resolve()
       setSession(s);
+      if (s || event === "SIGNED_OUT") setOfflineUser(null);
       setLoading(false);
     });
+    window.addEventListener("online", resolve);
     return () => {
       active = false;
       sub.subscription.unsubscribe();
+      window.removeEventListener("online", resolve);
     };
   }, []);
 
@@ -143,15 +157,38 @@ function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ loading, session, user: session?.user ?? null, isPlatformAdmin, signOut }),
-    [loading, session, isPlatformAdmin, signOut],
+    () => ({ loading, session, user: session?.user ?? offlineUser, isPlatformAdmin, signOut }),
+    [loading, session, offlineUser, isPlatformAdmin, signOut],
   );
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
 export const useAuth = () => useContext(AuthCtx);
 
+/** Utilisateur de la session enregistrée par Supabase sur l'appareil (lecture seule). */
+function storedUser(): User | null {
+  try {
+    const ref = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname.split(".")[0];
+    const raw = localStorage.getItem(`sb-${ref}-auth-token`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { user?: User; refresh_token?: string };
+    return parsed.user && parsed.refresh_token ? parsed.user : null;
+  } catch {
+    return null;
+  }
+}
+
+/* ================================================= Service worker */
+function useServiceWorker() {
+  useEffect(() => {
+    // Uniquement sur la version publiée : en développement il masquerait les modifications.
+    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+  }, []);
+}
+
 /* ========================================================== Racine */
 export function Providers({ children }: { children: ReactNode }) {
+  useServiceWorker();
   return (
     <ThemeProvider>
       <ToastProvider>

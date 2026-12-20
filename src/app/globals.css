@@ -58,3 +58,33 @@
     padding-bottom: 2rem;
   }
 }
+
+/* Impression du ticket / de la facture : seul le document est imprimé (ou enregistré en PDF). */
+@media print {
+  @page {
+    margin: 8mm;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+  .print-area {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: 80mm;
+    color: #000 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+  .print-area.print-a4 {
+    max-width: none;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

@@ -9,6 +9,8 @@ import { canWrite } from "@/lib/subscription";
 import { useAuth } from "./providers";
 import { FullPageSpinner, Alert, Button } from "./ui";
 import { humanError } from "@/lib/errors";
+import { kvGet, kvSet } from "@/lib/offline/idb";
+import { startAutoSync } from "@/lib/offline/outbox";
 
 type Company = Tables<"companies">;
 type Subscription = Tables<"subscriptions"> & { plans: Tables<"plans"> | null };
@@ -28,7 +30,19 @@ type CompanyCtx = {
   activeStore: Tables<"stores"> | null;
   setActiveStore: (id: string) => void;
   refresh: () => Promise<void>;
+  /** true si les informations viennent de la copie enregistrée sur l'appareil (pas de réseau). */
+  fromCache: boolean;
 };
+
+type Snapshot = Omit<CompanyCtx, "can" | "refresh" | "myStores" | "activeStore" | "setActiveStore" | "permissions" | "fromCache"> & {
+  permissions: string[];
+  storeIds: string[] | null;
+};
+
+function isNetworkError(e: { message?: string; code?: string } | null | undefined): boolean {
+  if (!e) return false;
+  return (typeof navigator !== "undefined" && !navigator.onLine) || !e.code || /Failed to fetch|NetworkError|Load failed/i.test(e.message ?? "");
+}
 
 const Ctx = createContext<CompanyCtx | null>(null);
 
@@ -41,9 +55,20 @@ export function useCompany(): CompanyCtx {
 export function CompanyProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
-  const [data, setData] = useState<Omit<CompanyCtx, "can" | "refresh" | "myStores" | "activeStore" | "setActiveStore"> & { storeIds: string[] | null } | null>(null);
+  const [data, setData] = useState<(Omit<CompanyCtx, "can" | "refresh" | "myStores" | "activeStore" | "setActiveStore"> & { storeIds: string[] | null }) | null>(null);
   const [activeStoreId, setActiveStoreId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const applySnapshot = useCallback(
+    async (err: { message?: string; code?: string }) => {
+      if (!user) return;
+      const snap = isNetworkError(err) ? await kvGet<Snapshot>(`ctx:${user.id}`).catch(() => undefined) : undefined;
+      if (!snap) return setError(humanError(err));
+      setError(null);
+      setData({ ...snap, permissions: new Set(snap.permissions), fromCache: true });
+    },
+    [user],
+  );
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -53,7 +78,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       .select("company_id, role, store_ids")
       .eq("user_id", user.id)
       .eq("is_active", true);
-    if (mErr) return setError(humanError(mErr));
+    if (mErr) return applySnapshot(mErr);
     if (!members || members.length === 0) {
       router.replace("/demarrage/");
       return;
@@ -75,21 +100,23 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       sb.from("stores").select("*").eq("company_id", member.company_id).order("created_at"),
     ]);
     const firstErr = companyRes.error || subRes.error || stateRes.error || permRes.error || storesRes.error;
-    if (firstErr) return setError(humanError(firstErr));
+    if (firstErr) return applySnapshot(firstErr);
 
     const state = (stateRes.data ?? "none") as SubscriptionState;
-    setError(null);
-    setData({
+    const snap: Snapshot = {
       company: companyRes.data,
       subscription: subRes.data as Subscription | null,
       state,
       writable: canWrite(state),
       role: member.role,
-      permissions: new Set((permRes.data ?? []).map((p) => p.permission)),
+      permissions: (permRes.data ?? []).map((p) => p.permission),
       stores: storesRes.data ?? [],
       storeIds: member.store_ids,
-    });
-  }, [user, router]);
+    };
+    kvSet(`ctx:${user.id}`, snap).catch(() => undefined);
+    setError(null);
+    setData({ ...snap, permissions: new Set(snap.permissions), fromCache: false });
+  }, [user, router, applySnapshot]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -99,6 +126,21 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
     }
     load();
   }, [authLoading, user, load, router]);
+
+  // Retour du réseau : on recharge les informations à jour.
+  const fromCache = data?.fromCache ?? false;
+  useEffect(() => {
+    if (!fromCache) return;
+    window.addEventListener("online", load);
+    return () => window.removeEventListener("online", load);
+  }, [fromCache, load]);
+
+  // Envoi automatique des ventes enregistrées hors ligne.
+  const hasData = data !== null;
+  useEffect(() => {
+    if (!hasData) return;
+    return startAutoSync();
+  }, [hasData]);
 
   const setActiveStore = useCallback((id: string) => {
     setActiveStoreId(id);

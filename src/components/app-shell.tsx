@@ -24,6 +24,9 @@ import {
   ShieldCheck,
   Wifi,
   WifiOff,
+  Wallet,
+  ScrollText,
+  CloudUpload,
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "./logo";
@@ -34,13 +37,16 @@ import { daysUntil } from "@/lib/format";
 import { ROLE_LABEL } from "@/lib/subscription";
 import { mediaUrl } from "@/lib/supabase";
 import { useOnline } from "@/lib/hooks";
+import { useOutbox } from "@/lib/offline/outbox";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; phase?: number };
 
 /** `phase` = module pas encore livré (affiché honnêtement comme « bientôt »). */
 export const APP_NAV: NavItem[] = [
   { href: "/app/", label: "Tableau de bord", icon: LayoutDashboard },
-  { href: "/app/vendre/", label: "Vendre", icon: ShoppingCart, phase: 3 },
+  { href: "/app/vendre/", label: "Vendre", icon: ShoppingCart },
+  { href: "/app/ventes/", label: "Ventes", icon: ScrollText },
+  { href: "/app/caisse/", label: "Caisse", icon: Wallet },
   { href: "/app/produits/", label: "Produits", icon: Package },
   { href: "/app/stock/", label: "Stock", icon: Boxes },
   { href: "/app/clients/", label: "Clients et crédits", icon: Users, phase: 4 },
@@ -53,7 +59,7 @@ export const APP_NAV: NavItem[] = [
   { href: "/app/abonnement/", label: "Abonnement", icon: CreditCard },
 ];
 
-const MOBILE_TABS = ["/app/", "/app/vendre/", "/app/produits/", "/app/stock/"];
+const MOBILE_TABS = ["/app/", "/app/vendre/", "/app/ventes/", "/app/produits/"];
 
 
 function isActive(pathname: string, href: string) {
@@ -197,6 +203,21 @@ function Banner({ tone, children }: { tone: "info" | "warning" | "danger"; child
   );
 }
 
+/** Ventes enregistrées sur l'appareil et pas encore envoyées. */
+function OutboxBadge() {
+  const { user } = useAuth();
+  const { pending, errors } = useOutbox(user?.id);
+  if (!pending && !errors) return null;
+  return (
+    <Link href="/app/ventes/" data-testid="outbox-badge">
+      <Badge tone={errors ? "danger" : "warning"}>
+        <CloudUpload className="h-3 w-3" />
+        {pending + errors} vente{pending + errors > 1 ? "s" : ""} {errors ? "à vérifier" : "en attente"}
+      </Badge>
+    </Link>
+  );
+}
+
 function OnlineBadge() {
   const online = useOnline();
   return online ? (
@@ -234,9 +255,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* En-tête mobile */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-4 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/95">
           <Logo compact />
-          <OnlineBadge />
+          <div className="flex items-center gap-1.5">
+            <OutboxBadge />
+            <OnlineBadge />
+          </div>
         </header>
-        <div className="hidden justify-end px-6 pt-4 lg:flex">
+        <div className="hidden justify-end gap-2 px-6 pt-4 lg:flex">
+          <OutboxBadge />
           <OnlineBadge />
         </div>
         <main className="pb-safe mx-auto w-full max-w-6xl flex-1 px-4 pt-4 sm:px-6">{children}</main>
