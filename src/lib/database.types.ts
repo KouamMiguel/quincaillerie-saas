@@ -16,6 +16,61 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_analyses: {
+        Row: {
+          company_id: string
+          content: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          id: string
+          input_tokens: number | null
+          model: string
+          month: string
+          output_tokens: number | null
+          store_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          content: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          input_tokens?: number | null
+          model: string
+          month: string
+          output_tokens?: number | null
+          store_id?: string | null
+        }
+        Update: {
+          company_id?: string
+          content?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          input_tokens?: number | null
+          model?: string
+          month?: string
+          output_tokens?: number | null
+          store_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_analyses_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_analyses_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -1989,6 +2044,7 @@ export type Database = {
         Args: { p_company: string; p_days?: number; p_reason?: string }
         Returns: undefined
       }
+      ai_quota_status: { Args: { p_company: string }; Returns: Json }
       assert_platform_admin: {
         Args: Record<PropertyKey, never>
         Returns: undefined

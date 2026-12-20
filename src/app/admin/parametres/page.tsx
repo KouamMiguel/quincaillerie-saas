@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Smartphone, LifeBuoy } from "lucide-react";
+import { Smartphone, LifeBuoy, Sparkles } from "lucide-react";
 import { Button, Card, CardHeader, Input, PageHeader, Spinner, Textarea } from "@/components/ui";
 import { useAuth, useToast } from "@/components/providers";
 import { supabase } from "@/lib/supabase";
@@ -17,22 +17,25 @@ export default function AdminParametres() {
   const [payment, setPayment] = useState<Payment | null>(null);
   const [support, setSupport] = useState<Support | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
+  const [aiQuota, setAiQuota] = useState<string>("30");
 
   useEffect(() => {
     supabase()
       .from("platform_settings")
       .select("key, value")
-      .in("key", ["payment_instructions", "support_contact"])
+      .in("key", ["payment_instructions", "support_contact", "ai_settings"])
       .then(({ data }) => {
         const get = (k: string) => (data?.find((d) => d.key === k)?.value ?? {}) as Record<string, string>;
         const p = get("payment_instructions");
         const s = get("support_contact");
         setPayment({ text: p.text ?? "", mtn_number: p.mtn_number ?? "", orange_number: p.orange_number ?? "", whatsapp: p.whatsapp ?? "" });
         setSupport({ phone: s.phone ?? "", whatsapp: s.whatsapp ?? "", email: s.email ?? "" });
+        const ai = (data?.find((d) => d.key === "ai_settings")?.value ?? {}) as { monthly_quota?: number };
+        setAiQuota(String(ai.monthly_quota ?? 30));
       });
   }, []);
 
-  async function save(key: string, value: Record<string, string>, e: FormEvent) {
+  async function save(key: string, value: Record<string, string | number>, e: FormEvent) {
     e.preventDefault();
     setSaving(key);
     const { error } = await supabase()
@@ -71,6 +74,27 @@ export default function AdminParametres() {
             <Input label="Email" type="email" value={support.email} onChange={(e) => setSupport({ ...support, email: e.target.value })} />
             <div className="flex justify-end">
               <Button type="submit" loading={saving === "support_contact"}>
+                Enregistrer
+              </Button>
+            </div>
+          </form>
+        </Card>
+        <Card>
+          <CardHeader title="Analyse IA" description="Nombre d'analyses IA autorisées par entreprise et par mois (maîtrise des coûts)." icon={<Sparkles className="h-5 w-5" />} />
+          <form
+            onSubmit={(e) => {
+              const n = Math.floor(Number(aiQuota));
+              if (!Number.isFinite(n) || n < 0 || n > 1000) {
+                e.preventDefault();
+                return toast("Quota invalide (0 à 1000).", "error");
+              }
+              save("ai_settings", { monthly_quota: n }, e);
+            }}
+            className="space-y-4 p-5"
+          >
+            <Input label="Quota mensuel par entreprise" type="number" min={0} max={1000} value={aiQuota} onChange={(e) => setAiQuota(e.target.value)} hint="0 désactive l'analyse IA pour toutes les boutiques." />
+            <div className="flex justify-end">
+              <Button type="submit" loading={saving === "ai_settings"}>
                 Enregistrer
               </Button>
             </div>

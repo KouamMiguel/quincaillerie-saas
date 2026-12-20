@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Coins, PiggyBank, Receipt, TrendingUp } from "lucide-react";
 import { useCompany } from "@/components/company-context";
+import { AiAnalysisCard } from "@/components/ai-analysis";
 import { Alert, Card, CardHeader, PageHeader, Spinner, StatCard } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
 import { humanError } from "@/lib/errors";
@@ -208,6 +209,8 @@ export default function FinancesPage() {
               </Alert>
             )}
           </div>
+
+          <AiAnalysisCard companyId={company.id} month={month} storeId={storeId} />
 
           <div className="grid gap-4 lg:grid-cols-3">
             <Card className="overflow-hidden lg:col-span-2">
