@@ -1806,6 +1806,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _ai_api_key: { Args: Record<PropertyKey, never>; Returns: string }
       _apply_stock_movement: {
         Args: {
           p_allow_negative: boolean
@@ -1984,6 +1985,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_ai_key_status: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_cancel_payment: {
         Args: { p_payment: string; p_reason: string }
         Returns: undefined
@@ -2039,6 +2041,7 @@ export type Database = {
         }
         Returns: string
       }
+      admin_set_ai_key: { Args: { p_key: string }; Returns: Json }
       admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_suspend_company: {
         Args: { p_company: string; p_days?: number; p_reason?: string }

@@ -35,3 +35,10 @@ Sans clé, la carte affiche : « L'IA n'est pas encore configurée sur le serveu
 Si le secret Edge Functions n'est pas pris en compte, la fonction lit la clé dans le coffre chiffré de la base :
 nom du secret Vault **`anthropic_api_key`**. Lecture réservée au rôle service_role via `public._ai_api_key()`
 (refusée à `anon` et `authenticated`, vérifié).
+
+## Méthode recommandée : saisir la clé dans le Super Admin
+Super Admin → Paramètres → « Analyse IA » → champ « Clé API Anthropic » → « Enregistrer la clé ».
+- `admin_set_ai_key(p_key)` (Super Admin uniquement) : vérifie le format `sk-ant-…`, remplace la clé dans Vault, journalise l'action (sans la clé).
+- `admin_ai_key_status()` : affiche seulement « configurée » et les 4 derniers caractères.
+- Une chaîne vide supprime la clé (analyse IA désactivée).
+- Tests : SQL (clé invalide refusée, commerçant refusé, lecture Vault refusée aux utilisateurs, lecture serveur OK) et `tests/e2e/parcours-phase6-admin.cjs`.

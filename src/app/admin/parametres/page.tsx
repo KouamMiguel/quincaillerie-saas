@@ -18,6 +18,8 @@ export default function AdminParametres() {
   const [support, setSupport] = useState<Support | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [aiQuota, setAiQuota] = useState<string>("30");
+  const [keyStatus, setKeyStatus] = useState<{ configured: boolean; last4?: string; updated_at?: string } | null>(null);
+  const [newKey, setNewKey] = useState("");
 
   useEffect(() => {
     supabase()
@@ -33,7 +35,22 @@ export default function AdminParametres() {
         const ai = (data?.find((d) => d.key === "ai_settings")?.value ?? {}) as { monthly_quota?: number };
         setAiQuota(String(ai.monthly_quota ?? 30));
       });
+    supabase()
+      .rpc("admin_ai_key_status")
+      .then(({ data }) => setKeyStatus((data as { configured: boolean; last4?: string; updated_at?: string }) ?? { configured: false }));
   }, []);
+
+  async function saveKey(e: FormEvent, remove = false) {
+    e.preventDefault();
+    if (!remove && !newKey.trim().startsWith("sk-ant-")) return toast("La clé doit commencer par « sk-ant- ».", "error");
+    setSaving("ai_key");
+    const { data, error } = await supabase().rpc("admin_set_ai_key", { p_key: remove ? "" : newKey });
+    setSaving(null);
+    setNewKey("");
+    if (error) return toast(humanError(error), "error");
+    setKeyStatus(data as { configured: boolean; last4?: string; updated_at?: string });
+    toast(remove ? "Clé supprimée : l'analyse IA est désactivée." : "Clé enregistrée.");
+  }
 
   async function save(key: string, value: Record<string, string | number>, e: FormEvent) {
     e.preventDefault();
@@ -92,6 +109,38 @@ export default function AdminParametres() {
             }}
             className="space-y-4 p-5"
           >
+            <div className="rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-700" data-testid="ai-key-status">
+              {keyStatus === null ? (
+                "Vérification de la clé…"
+              ) : keyStatus.configured ? (
+                <>
+                  Clé API Anthropic : <strong>configurée</strong> (se termine par …{keyStatus.last4}).
+                </>
+              ) : (
+                <>
+                  Clé API Anthropic : <strong>non configurée</strong>. L&apos;analyse IA est indisponible pour les boutiques.
+                </>
+              )}
+            </div>
+            <Input
+              label={keyStatus?.configured ? "Remplacer la clé API Anthropic" : "Clé API Anthropic"}
+              type="password"
+              autoComplete="off"
+              value={newKey}
+              onChange={(e) => setNewKey(e.target.value)}
+              placeholder="sk-ant-…"
+              hint="Stockée chiffrée sur le serveur. Elle ne sera plus jamais affichée en entier."
+            />
+            <div className="flex flex-wrap justify-end gap-2">
+              {keyStatus?.configured && (
+                <Button type="button" variant="secondary" onClick={(e) => saveKey(e, true)} disabled={saving === "ai_key"}>
+                  Supprimer la clé
+                </Button>
+              )}
+              <Button type="button" onClick={(e) => saveKey(e)} loading={saving === "ai_key"} disabled={!newKey.trim()}>
+                Enregistrer la clé
+              </Button>
+            </div>
             <Input label="Quota mensuel par entreprise" type="number" min={0} max={1000} value={aiQuota} onChange={(e) => setAiQuota(e.target.value)} hint="0 désactive l'analyse IA pour toutes les boutiques." />
             <div className="flex justify-end">
               <Button type="submit" loading={saving === "ai_settings"}>
