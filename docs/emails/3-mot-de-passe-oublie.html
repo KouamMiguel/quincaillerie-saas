@@ -1,0 +1,13 @@
+<div style="margin:0;padding:24px 12px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a">
+  <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px">
+    <p style="margin:0 0 20px;font-size:20px;font-weight:bold;color:#1d4ed8">COMPTABLE</p>
+    <h1 style="margin:0 0 12px;font-size:18px">Réinitialisez votre mot de passe</h1>
+    <p style="margin:0 0 10px;font-size:14px;line-height:1.5">Bonjour,</p><p style="margin:0 0 10px;font-size:14px;line-height:1.5">Vous avez demandé à changer le mot de passe de votre compte COMPTABLE (<strong>{{ .Email }}</strong>). Cliquez sur le bouton pour en choisir un nouveau.</p>
+    <p style="margin:24px 0;text-align:center">
+      <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">Choisir un nouveau mot de passe</a>
+    </p>
+    <p style="margin:0 0 10px;font-size:14px;line-height:1.5">Vous n'êtes pas à l'origine de cette demande ? Ignorez cet email : votre mot de passe ne change pas.</p>
+    <p style="margin:24px 0 0;font-size:12px;color:#64748b">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br><span style="word-break:break-all">{{ .ConfirmationURL }}</span></p>
+    <p style="margin:16px 0 0;font-size:12px;color:#64748b">COMPTABLE — gestion de stock, ventes et comptabilité pour quincailleries.</p>
+  </div>
+</div>
