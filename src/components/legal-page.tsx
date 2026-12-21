@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 
-/** Mise en page des pages juridiques (texte modèle à faire relire par un juriste avant le lancement commercial). */
+/** Mise en page des pages de texte publiques (guide, conditions, confidentialité). */
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
@@ -15,6 +15,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
         {children}
       </div>
       <p className="mt-10 text-sm text-slate-500">
+        <Link href="/guide/" className="underline">Guide</Link> ·{" "}
         <Link href="/conditions/" className="underline">Conditions d&apos;utilisation</Link> ·{" "}
         <Link href="/confidentialite/" className="underline">Confidentialité</Link> · <Link href="/" className="underline">Accueil</Link>
       </p>

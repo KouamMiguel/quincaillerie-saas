@@ -16,6 +16,7 @@ import {
   Sparkles,
   Settings,
   UserCog,
+  BookOpen,
   CreditCard,
   Menu,
   X,
@@ -59,6 +60,7 @@ export const APP_NAV: NavItem[] = [
   { href: "/app/equipe/", label: "Équipe", icon: UserCog },
   { href: "/app/parametres/", label: "Paramètres", icon: Settings },
   { href: "/app/abonnement/", label: "Abonnement", icon: CreditCard },
+  { href: "/guide/", label: "Guide de démarrage", icon: BookOpen },
 ];
 
 const MOBILE_TABS = ["/app/", "/app/vendre/", "/app/ventes/", "/app/produits/"];
