@@ -94,6 +94,11 @@ export default function InscriptionPage() {
         <Button type="submit" block size="lg" loading={loading}>
           Créer mon compte
         </Button>
+        <p className="text-center text-xs text-slate-500">
+          En créant un compte, vous acceptez les{" "}
+          <Link href="/conditions/" className="underline">conditions d&apos;utilisation</Link> et la{" "}
+          <Link href="/confidentialite/" className="underline">politique de confidentialité</Link>.
+        </p>
       </form>
     </AuthShell>
   );

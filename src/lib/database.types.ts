@@ -330,6 +330,60 @@ export type Database = {
         }
         Relationships: []
       }
+      company_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          company_id: string
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          role: string
+          status: string
+          store_ids: string[] | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          company_id: string
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          role: string
+          status?: string
+          store_ids?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          company_id?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          role?: string
+          status?: string
+          store_ids?: string[] | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_invitations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_members: {
         Row: {
           company_id: string
@@ -1948,6 +2002,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      _assert_user_slot: {
+        Args: { p_company: string; p_exclude_invitation?: string }
+        Returns: undefined
+      }
       _cash_summary: { Args: { p_session: string }; Returns: Json }
       _check_decimals: {
         Args: {
@@ -1957,6 +2015,10 @@ export type Database = {
             Database["public"]["Tables"]["products"]["ComputedFields"]
           >
         }
+        Returns: undefined
+      }
+      _check_member_args: {
+        Args: { p_company: string; p_role: string; p_store_ids: string[] }
         Returns: undefined
       }
       _extend_subscription: {
@@ -1969,6 +2031,7 @@ export type Database = {
         }
         Returns: string
       }
+      _my_confirmed_email: { Args: Record<PropertyKey, never>; Returns: string }
       _next_number: {
         Args: { p_company: string; p_prefix: string; p_type: string }
         Returns: string
@@ -2003,6 +2066,7 @@ export type Database = {
         }
         Returns: number
       }
+      accept_invitation: { Args: { p_invitation: string }; Returns: string }
       add_cash_movement: {
         Args: {
           p_amount: number
@@ -2204,12 +2268,22 @@ export type Database = {
         Args: { p_counted: number; p_inventory: string; p_product: string }
         Returns: undefined
       }
+      invite_member: {
+        Args: {
+          p_company: string
+          p_email: string
+          p_role: string
+          p_store_ids?: string[]
+        }
+        Returns: Json
+      }
       is_company_member: { Args: { p_company: string }; Returns: boolean }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       monthly_result: {
         Args: { p_company: string; p_month: string; p_store?: string }
         Returns: Json
       }
+      my_invitations: { Args: Record<PropertyKey, never>; Returns: Json }
       open_cash_session: {
         Args: { p_opening: number; p_store: string }
         Returns: {
@@ -2381,12 +2455,14 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      revoke_invitation: { Args: { p_invitation: string }; Returns: undefined }
       saspay_enabled: { Args: Record<PropertyKey, never>; Returns: Json }
       start_subscription_checkout: {
         Args: { p_company: string; p_plan: string }
         Returns: Json
       }
       subscription_state: { Args: { p_company: string }; Returns: string }
+      team_list: { Args: { p_company: string }; Returns: Json }
       transfer_stock: {
         Args: {
           p_client_id?: string
@@ -2398,6 +2474,15 @@ export type Database = {
           p_unit_id?: string
         }
         Returns: string
+      }
+      update_member: {
+        Args: {
+          p_active: boolean
+          p_member: string
+          p_role: string
+          p_store_ids: string[]
+        }
+        Returns: undefined
       }
       validate_inventory: { Args: { p_inventory: string }; Returns: Json }
     }

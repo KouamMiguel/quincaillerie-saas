@@ -182,6 +182,10 @@ export default function Home() {
 
       <footer className="border-t border-slate-100 py-8 text-center text-sm text-slate-500 dark:border-slate-800">
         © {new Date().getFullYear()} {APP_NAME} · Fait pour les commerçants d&apos;Afrique francophone
+        <div className="mt-2 space-x-3">
+          <Link href="/conditions/" className="underline">Conditions d&apos;utilisation</Link>
+          <Link href="/confidentialite/" className="underline">Confidentialité</Link>
+        </div>
       </footer>
     </div>
   );

@@ -15,6 +15,7 @@ import {
   FileBarChart,
   Sparkles,
   Settings,
+  UserCog,
   CreditCard,
   Menu,
   X,
@@ -53,8 +54,9 @@ export const APP_NAV: NavItem[] = [
   { href: "/app/fournisseurs/", label: "Fournisseurs", icon: Truck },
   { href: "/app/depenses/", label: "Dépenses", icon: Receipt },
   { href: "/app/finances/", label: "Résultat du mois", icon: LineChart },
-  { href: "/app/rapports/", label: "Rapports", icon: FileBarChart, phase: 8 },
+  { href: "/app/rapports/", label: "Rapports", icon: FileBarChart },
   { href: "/app/assistant/", label: "Assistant IA", icon: Sparkles, phase: 6 },
+  { href: "/app/equipe/", label: "Équipe", icon: UserCog },
   { href: "/app/parametres/", label: "Paramètres", icon: Settings },
   { href: "/app/abonnement/", label: "Abonnement", icon: CreditCard },
 ];
