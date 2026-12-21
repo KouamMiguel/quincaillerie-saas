@@ -30,7 +30,7 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC : ' + m); log('OK', m
     log('message :', msg);
     assert(/pas encore configurée/.test(msg), 'message clair quand la clé API manque');
   } else {
-    await page.getByTestId('ai-summary').waitFor({ timeout: 150000 });
+    await page.getByTestId('ai-summary').waitFor({ timeout: 150000 }).catch(async (e) => { if (await page.getByTestId('ai-error').isVisible()) throw new Error('ÉCHEC : ' + await page.getByTestId('ai-error').innerText()); throw e; });
     assert((await page.getByTestId('ai-summary').innerText()).length > 20, 'résumé IA affiché');
   }
   await page.getByTestId('ai-panel').screenshot({ path: SHOTS + '/p6-01-ia.png' });

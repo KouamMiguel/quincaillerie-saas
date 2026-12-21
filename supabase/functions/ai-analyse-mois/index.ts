@@ -136,7 +136,12 @@ Deno.serve(async (req) => {
   if (cur.error || prev.error) return reply(403, { error: (cur.error ?? prev.error)!.message });
 
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!apiKey) return reply(503, { error: "L'IA n'est pas encore configurée sur le serveur (clé API manquante)." });
+  if (!apiKey) {
+    // Diagnostic (journaux serveur uniquement) : noms des variables proches, jamais leurs valeurs.
+    const near = Object.keys(Deno.env.toObject()).filter((k) => /anthrop|claude|api_?key/i.test(k));
+    console.error("ANTHROPIC_API_KEY absente. Variables proches :", near.length ? near.join(", ") : "aucune");
+    return reply(503, { error: "L'IA n'est pas encore configurée sur le serveur (clé API manquante)." });
+  }
 
   const svc = createClient(url, service, { auth: { persistSession: false } });
   const { data: co } = await svc.from("companies").select("name, city").eq("id", company).single();
