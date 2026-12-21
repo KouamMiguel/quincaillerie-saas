@@ -8,7 +8,7 @@ import { humanError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 
 type Analysis = { resume: string; points_forts: string[]; points_faibles: string[]; conseils: string[]; alertes: string[] };
-type Quota = { used: number; limit: number; can_write?: boolean; allowed?: boolean };
+type Quota = { used: number; limit: number; configured?: boolean; can_write?: boolean; allowed?: boolean };
 
 function isAnalysis(x: unknown): x is Analysis {
   const o = x as Record<string, unknown> | null;
@@ -89,8 +89,11 @@ export function AiAnalysisCard({ companyId, month, storeId }: { companyId: strin
   const a = current?.analysis;
   const exhausted = quota ? quota.used >= quota.limit : false;
 
+  // Sans clé API configurée (Super Admin), la fonctionnalité est masquée.
+  if (!quota || quota.configured === false) return null;
+
   return (
-    <Card className="mb-4" >
+    <Card className="mb-4">
       <CardHeader
         title="Analyse IA du mois"
         description={

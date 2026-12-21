@@ -25,7 +25,7 @@ l'API la relance sur un autre modèle Claude.
 
 ## Configuration requise (à faire par le propriétaire de la plateforme)
 Ajouter le secret **`ANTHROPIC_API_KEY`** dans Supabase → Edge Functions → Secrets.
-Sans clé, la carte affiche : « L'IA n'est pas encore configurée sur le serveur (clé API manquante). »
+Sans clé configurée, la carte « Analyse IA du mois » est masquée pour les boutiques.
 
 ## Tests
 - `supabase/tests/phase6_ia.sql` : quota (0/2 → 2/2 bloqué), insertion client refusée, vendeur et autre entreprise sans accès.
