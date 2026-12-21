@@ -30,3 +30,8 @@ Sans clé, la carte affiche : « L'IA n'est pas encore configurée sur le serveu
 ## Tests
 - `supabase/tests/phase6_ia.sql` : quota (0/2 → 2/2 bloqué), insertion client refusée, vendeur et autre entreprise sans accès.
 - `tests/e2e/parcours-phase6.cjs` : sans clé, message clair ; avec `E2E_AI_EXPECT=ok`, analyse affichée.
+
+## Solution de secours : clé dans Supabase Vault
+Si le secret Edge Functions n'est pas pris en compte, la fonction lit la clé dans le coffre chiffré de la base :
+nom du secret Vault **`anthropic_api_key`**. Lecture réservée au rôle service_role via `public._ai_api_key()`
+(refusée à `anon` et `authenticated`, vérifié).

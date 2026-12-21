@@ -3,7 +3,7 @@
 // - Vérifie le quota mensuel de l'entreprise.
 // - Envoie à Claude uniquement les chiffres agrégés du mois et du mois précédent (aucune donnée client nominative).
 // - Enregistre l'analyse (clé service_role, uniquement côté serveur).
-// Secret requis : ANTHROPIC_API_KEY (Supabase → Edge Functions → Secrets).
+// Clé requise : secret ANTHROPIC_API_KEY (Edge Functions → Secrets) ou, à défaut, Vault « anthropic_api_key ».
 import Anthropic from "npm:@anthropic-ai/sdk@1.23.0";
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
@@ -135,15 +135,21 @@ Deno.serve(async (req) => {
   const [cur, prev] = await Promise.all([userDb.rpc("monthly_result", args(month)), userDb.rpc("monthly_result", args(prevMonth(month)))]);
   if (cur.error || prev.error) return reply(403, { error: (cur.error ?? prev.error)!.message });
 
-  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
+  const svc = createClient(url, service, { auth: { persistSession: false } });
+  // Clé : secret Edge Functions, sinon coffre chiffré de la base (Vault, nom « anthropic_api_key »).
+  let apiKey = Deno.env.get("ANTHROPIC_API_KEY")?.trim() || null;
+  if (!apiKey) {
+    const v = await svc.rpc("_ai_api_key");
+    if (v.error) console.error("vault", v.error.message);
+    apiKey = typeof v.data === "string" && v.data.trim() ? v.data.trim() : null;
+  }
   if (!apiKey) {
     // Diagnostic (journaux serveur uniquement) : noms des variables proches, jamais leurs valeurs.
     const near = Object.keys(Deno.env.toObject()).filter((k) => /anthrop|claude|api_?key/i.test(k));
-    console.error("ANTHROPIC_API_KEY absente. Variables proches :", near.length ? near.join(", ") : "aucune");
+    console.error("Clé IA absente (secret et Vault). Variables proches :", near.length ? near.join(", ") : "aucune");
     return reply(503, { error: "L'IA n'est pas encore configurée sur le serveur (clé API manquante)." });
   }
 
-  const svc = createClient(url, service, { auth: { persistSession: false } });
   const { data: co } = await svc.from("companies").select("name, city").eq("id", company).single();
   let storeName: string | null = null;
   if (store) storeName = (await svc.from("stores").select("name").eq("id", store).single()).data?.name ?? null;
