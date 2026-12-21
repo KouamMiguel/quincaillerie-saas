@@ -6,6 +6,7 @@ import { Button, Card, CardHeader, Input, PageHeader, Spinner, Textarea } from "
 import { useAuth, useToast } from "@/components/providers";
 import { supabase } from "@/lib/supabase";
 import { humanError } from "@/lib/errors";
+import { SaspayAdminCard } from "@/components/saspay-admin";
 import type { Json } from "@/lib/database.types";
 
 type Payment = { text: string; mtn_number: string; orange_number: string; whatsapp: string };
@@ -149,6 +150,7 @@ export default function AdminParametres() {
             </div>
           </form>
         </Card>
+        <SaspayAdminCard />
       </div>
     </>
   );

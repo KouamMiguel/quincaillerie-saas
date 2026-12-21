@@ -29,6 +29,7 @@ export const PAYMENT_METHOD_LABEL: Record<string, string> = {
   orange_money: "Orange Money",
   cash: "Espèces",
   bank_transfer: "Virement bancaire",
+  saspay: "Mobile Money en ligne (SasPay)",
   other: "Autre",
 };
 

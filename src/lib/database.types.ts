@@ -1604,6 +1604,7 @@ export type Database = {
       subscription_payments: {
         Row: {
           amount_xaf: number
+          checkout_url: string | null
           company_id: string
           created_at: string
           id: string
@@ -1612,13 +1613,18 @@ export type Database = {
           paid_at: string
           period_days: number | null
           plan_id: string | null
+          provider_session_id: string | null
+          provider_status: string | null
+          provider_transaction_id: string | null
           recorded_by: string | null
           reference: string | null
           status: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
           amount_xaf: number
+          checkout_url?: string | null
           company_id: string
           created_at?: string
           id?: string
@@ -1627,12 +1633,17 @@ export type Database = {
           paid_at?: string
           period_days?: number | null
           plan_id?: string | null
+          provider_session_id?: string | null
+          provider_status?: string | null
+          provider_transaction_id?: string | null
           recorded_by?: string | null
           reference?: string | null
           status?: string
+          updated_at?: string
         }
         Update: {
           amount_xaf?: number
+          checkout_url?: string | null
           company_id?: string
           created_at?: string
           id?: string
@@ -1641,9 +1652,13 @@ export type Database = {
           paid_at?: string
           period_days?: number | null
           plan_id?: string | null
+          provider_session_id?: string | null
+          provider_status?: string | null
+          provider_transaction_id?: string | null
           recorded_by?: string | null
           reference?: string | null
           status?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -1944,10 +1959,40 @@ export type Database = {
         }
         Returns: undefined
       }
+      _extend_subscription: {
+        Args: {
+          p_actor: string
+          p_company: string
+          p_days: number
+          p_plan: string
+          p_reason: string
+        }
+        Returns: string
+      }
       _next_number: {
         Args: { p_company: string; p_prefix: string; p_type: string }
         Returns: string
       }
+      _saspay_apply: {
+        Args: {
+          p_amount: number
+          p_currency: string
+          p_payment: string
+          p_status: string
+          p_transaction_id: string
+          p_transaction_ref: string
+        }
+        Returns: string
+      }
+      _saspay_attach_session: {
+        Args: {
+          p_checkout_url: string
+          p_payment: string
+          p_session_id: string
+        }
+        Returns: undefined
+      }
+      _saspay_config: { Args: Record<PropertyKey, never>; Returns: Json }
       _unit_factor: {
         Args: {
           p_product: Omit<
@@ -2041,7 +2086,16 @@ export type Database = {
         }
         Returns: string
       }
+      admin_saspay_status: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_set_ai_key: { Args: { p_key: string }; Returns: Json }
+      admin_set_saspay: {
+        Args: {
+          p_mode: string
+          p_secret_key?: string
+          p_webhook_secret?: string
+        }
+        Returns: Json
+      }
       admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_suspend_company: {
         Args: { p_company: string; p_days?: number; p_reason?: string }
@@ -2326,6 +2380,11 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      saspay_enabled: { Args: Record<PropertyKey, never>; Returns: Json }
+      start_subscription_checkout: {
+        Args: { p_company: string; p_plan: string }
+        Returns: Json
       }
       subscription_state: { Args: { p_company: string }; Returns: string }
       transfer_stock: {

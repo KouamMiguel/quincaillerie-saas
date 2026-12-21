@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CreditCard, History, Smartphone, MessageCircle } from "lucide-react";
 import { useCompany } from "@/components/company-context";
 import { Pricing } from "@/components/pricing";
+import { SaspayCheckout } from "@/components/saspay-checkout";
 import { Alert, Badge, Card, CardHeader, EmptyState, PageHeader, Spinner } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
 import type { Tables } from "@/lib/database.types";
@@ -13,7 +14,8 @@ import { EVENT_LABEL, PAYMENT_METHOD_LABEL, STATE_LABEL, STATE_TONE } from "@/li
 type PaymentInstructions = { text?: string; mtn_number?: string; orange_number?: string; whatsapp?: string };
 
 export default function AbonnementPage() {
-  const { company, subscription, state, can } = useCompany();
+  const { company, subscription, state, can, refresh } = useCompany();
+  const [reloadKey, setReloadKey] = useState(0);
   const [instructions, setInstructions] = useState<PaymentInstructions | null>(null);
   const [payments, setPayments] = useState<Tables<"subscription_payments">[] | null>(null);
   const [events, setEvents] = useState<Tables<"subscription_events">[] | null>(null);
@@ -38,7 +40,7 @@ export default function AbonnementPage() {
       .order("created_at", { ascending: false })
       .limit(20)
       .then(({ data }) => setEvents(data ?? []));
-  }, [company.id, canView]);
+  }, [company.id, canView, reloadKey]);
 
   const days = daysUntil(subscription?.current_period_end);
   const plan = subscription?.plans;
@@ -81,9 +83,17 @@ export default function AbonnementPage() {
           </div>
         </Card>
 
-        <div id="payer" className="scroll-mt-20 lg:col-span-2">
+        <div id="payer" className="scroll-mt-20 space-y-4 lg:col-span-2">
+        <SaspayCheckout
+          companyId={company.id}
+          canPay={can("subscription.pay")}
+          onConfirmed={() => {
+            refresh();
+            setReloadKey((k) => k + 1);
+          }}
+        />
         <Card>
-          <CardHeader title="Payer ou renouveler" description="Paiement par Mobile Money, vérifié par notre équipe." icon={<Smartphone className="h-5 w-5" />} />
+          <CardHeader title="Payer ou renouveler" description="Paiement manuel par Mobile Money, vérifié par notre équipe." icon={<Smartphone className="h-5 w-5" />} />
           <div className="space-y-4 p-5 text-sm">
             {!instructions ? (
               <Spinner />
@@ -145,8 +155,8 @@ export default function AbonnementPage() {
                         {PAYMENT_METHOD_LABEL[p.method] ?? p.method} · {formatDate(p.paid_at)}
                       </p>
                     </div>
-                    <Badge tone={p.status === "confirmed" ? "success" : p.status === "cancelled" ? "neutral" : "warning"}>
-                      {p.status === "confirmed" ? "Validé" : p.status === "cancelled" ? "Annulé" : p.status}
+                    <Badge tone={p.status === "confirmed" ? "success" : p.status === "cancelled" ? "neutral" : p.status === "failed" ? "danger" : "warning"}>
+                      {{ confirmed: "Validé", cancelled: "Annulé", failed: "Échoué", pending: "En attente" }[p.status] ?? p.status}
                     </Badge>
                   </li>
                 ))}
